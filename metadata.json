@@ -1,6 +1,0 @@
-{
-  "name": "Literally",
-  "description": "Teach a tiny alien how Earth works by giving everyday kitchen instructions, watching literal misunderstandings play out, and saving reusable lessons.",
-  "requestFramePermissions": ["microphone"],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}

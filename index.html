@@ -1,21 +1,214 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Literally — Teach an Alien to Make Lunch</title>
-    <meta name="description" content="Teach a tiny alien how Earth works by giving everyday kitchen instructions, watching literal misunderstandings play out, and saving reusable lessons." />
-    <meta property="og:title" content="Literally — Teach an Alien to Make Lunch" />
-    <meta property="og:description" content="Teach a tiny alien how Earth works by giving everyday kitchen instructions, watching literal misunderstandings play out, and saving reusable lessons." />
-    <meta property="og:type" content="website" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>Literally — Life on Earth, with Pip</title>
+    <meta
+      name="description"
+      content="Explore a home with Pip, an alien who takes you literally. Teach everyday tasks, spot the gaps in your instructions and practice explaining what you mean."
+    />
+    <meta name="theme-color" content="#181b16" />
+    <link rel="icon" href="/pip.svg" />
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <div id="landing">
+      <section class="hero" id="meet">
+        <div class="cover"></div>
+        <header>
+          <a class="brand" href="#meet"><img src="/pip.svg" alt="" />Literally</a>
+          <nav aria-label="About Literally">
+            <a href="#meet">Meet Pip</a><a href="#how">How it works</a><a href="#goal">Our goal</a>
+          </nav>
+          <div class="toptools">
+            <button class="sound" aria-label="Toggle sound"></button
+            ><button class="expand" aria-label="Toggle full screen"><i data-icon="maximize"></i></button>
+          </div>
+        </header>
+        <div class="intro">
+          <div class="kicker"><span></span> An AI learning game</div>
+          <h1>Teach an alien<br /><em>to be human.</em></h1>
+          <p>
+            Meet Pip. He’s new to Earth and takes every word literally. Guide him through everyday life
+            and discover how much we leave unsaid.
+          </p>
+          <button class="cta" data-play>Enter Pip’s home<i data-icon="arrow-up-right"></i></button>
+        </div>
+        <a class="explore" href="#how"><i data-icon="arrow-down"></i>Scroll to explore</a>
+      </section>
+      <section class="story" id="how">
+        <div class="kicker"><span></span>How it works</div>
+        <div class="split">
+          <h2>One home.<br /><em>Many ways to learn.</em></h2>
+          <p>
+            Pip has the whole place to explore. Give him a mission or follow your curiosity. He can move
+            from the kitchen to the sofa, carry things between rooms, or stop and talk.
+          </p>
+        </div>
+        <figure>
+          <img
+            src="/home/apartment.webp"
+            alt="The connected apartment with a kitchen, living room, workspace and bed"
+          /><img src="/home/pip.webp" alt="" class="figurePip" />
+        </figure>
+        <div class="guide">
+          <article>
+            <small>01</small>
+            <h3>Use your own words</h3>
+            <p>
+              Speak or type an instruction. Choose your own task or pick a mission from the side of the
+              screen.
+            </p>
+          </article>
+          <article>
+            <small>02</small>
+            <h3>Notice what Pip heard</h3>
+            <p>
+              For Pip, the bread might include the bag. Watching where it lands tells you which detail he
+              missed.
+            </p>
+          </article>
+          <article>
+            <small>03</small>
+            <h3>Refine and replay</h3>
+            <p>
+              Explain the missing step. Save a lesson in Pip’s notebook or replay the conversation to see
+              how your wording changed.
+            </p>
+          </article>
+        </div>
+      </section>
+      <section class="goal" id="goal">
+        <div class="kicker"><span></span>Our goal</div>
+        <h2>Help people become<br /><em>clearer thinkers.</em></h2>
+        <p>
+          Teaching Pip gives you a place to practice explaining a process, planning ahead and adapting
+          when something goes wrong. Each completed mission adds a moment to your Skills Passport so you
+          can revisit what worked.
+        </p>
+        <button data-play class="cta">Enter Pip’s home<i data-icon="arrow-up-right"></i></button>
+      </section>
+      <footer>
+        <a class="brand" href="#meet"><img src="/pip.svg" alt="" /> Literally</a
+        ><a href="#meet">Back to top ↑</a>
+      </footer>
+    </div>
+
+    <main id="game" hidden>
+      <section id="view" aria-label="Pip’s 3D home">
+        <canvas
+          id="world"
+          tabindex="0"
+          aria-label="Drag to orbit, scroll or pinch to zoom. Tap the floor or use arrow keys to walk."
+        ></canvas>
+        <div id="loading" role="status">Opening Pip’s home…</div>
+        <div id="notice" role="status" hidden></div>
+        <div id="cart" hidden></div>
+      </section>
+      <div class="floatBar">
+        <button
+          id="showMissions"
+          aria-label="Open sidebar"
+          aria-controls="sidebar"
+          aria-expanded="false"
+          title="Open sidebar"
+        >
+          <i data-icon="menu"></i><img src="/pip.svg" alt="" /><span>Literally</span>
+        </button>
+        <div class="look">
+          <span class="place"><i data-icon="map-pin"></i><b id="location">Lounge</b></span>
+          <button class="expand" aria-label="Toggle full screen" title="Full screen">
+            <i data-icon="maximize"></i>
+          </button>
+        </div>
+      </div>
+      <button id="leaveMap" hidden><i data-icon="locate-fixed"></i>Back to Pip</button>
+      <div id="scrim" hidden></div>
+      <aside id="sidebar" aria-label="Game sidebar" inert>
+        <div class="headrow">
+          <a class="brand" href="#meet" aria-label="Return to introduction"
+            ><img src="/pip.svg" alt="" />Literally</a
+          >
+          <button class="bare" data-do="hide" aria-label="Close sidebar"><i data-icon="x"></i></button>
+        </div>
+        <div class="sideBody">
+          <nav id="sections" aria-label="Game controls">
+            <button data-tab="house" aria-current="true"><i data-icon="house"></i>House</button>
+            <button data-tab="missions">
+              <i data-icon="list-checks"></i>Missions<span id="tally"></span>
+            </button>
+            <button data-tab="moves"><i data-icon="person-standing"></i>Animations</button>
+          </nav>
+          <section id="house">
+            <h2>Walk to a room</h2>
+            <div id="rooms">
+              <button data-room="lounge"><i data-icon="sofa"></i>Lounge</button>
+              <button data-room="kitchen"><i data-icon="utensils"></i>Kitchen</button>
+              <button data-room="study"><i data-icon="lamp-desk"></i>Study</button>
+              <button data-room="bedroom"><i data-icon="bed-double"></i>Bedroom</button>
+            </div>
+            <button id="overview"><i data-icon="map"></i>View entire house</button>
+            <div class="cameraRow">
+              <button id="follow"><i data-icon="locate-fixed"></i>Reset view</button>
+              <button id="zoomOut" aria-label="Zoom out"><i data-icon="minus"></i></button>
+              <button id="zoomIn" aria-label="Zoom in"><i data-icon="plus"></i></button>
+            </div>
+            <p class="helpText">
+              Drag to look around. Scroll or pinch to zoom. Tap the floor or use the arrow keys to walk.
+            </p>
+          </section>
+          <section id="missions" hidden></section>
+          <section id="moves" hidden>
+            <h2>Pip’s moves</h2>
+            <div id="gestures">
+              <button data-move="wave"><i data-icon="hand"></i>Wave</button>
+              <button data-move="dance"><i data-icon="music-2"></i>Dance</button>
+              <button data-move="jump"><i data-icon="arrow-up"></i>Jump</button>
+              <button data-move="spin"><i data-icon="rotate-cw"></i>Spin</button>
+              <button data-move="bow"><i data-icon="corner-right-down"></i>Bow</button>
+              <button data-move="stretch"><i data-icon="move-diagonal"></i>Stretch</button>
+            </div>
+            <button class="toggle" data-do="motion">Animation<span></span></button>
+            <button class="toggle" data-do="roam">Let Pip wander<span></span></button>
+          </section>
+          <div class="tools">
+            <button data-panel="journal" aria-label="Notebook">
+              <i data-icon="book-open"></i>Notebook
+            </button>
+            <button data-panel="passport" aria-label="Skills Passport">
+              <i data-icon="award"></i>Skills Passport
+            </button>
+            <button data-panel="history" aria-label="Conversation and replay">
+              <i data-icon="history"></i>Conversation
+            </button>
+            <button id="undo" aria-label="Undo last turn">
+              <i data-icon="undo-2"></i>Undo last turn
+            </button>
+            <button data-panel="settings" aria-label="Settings">
+              <i data-icon="settings-2"></i>Settings
+            </button>
+          </div>
+        </div>
+      </aside>
+      <div id="dock">
+        <div id="line" role="status" aria-live="polite"></div>
+        <div class="inputrow">
+          <form id="teach">
+            <input
+              id="command"
+              autocomplete="off"
+              maxlength="640"
+              aria-label="Talk to Pip"
+              placeholder="Talk to Pip…"
+            />
+            <button type="button" id="mic" aria-label="Voice input"><i data-icon="mic"></i></button>
+            <button id="send" aria-label="Send instruction"><i data-icon="arrow-up"></i></button>
+          </form>
+        </div>
+      </div>
+      <div id="replay" hidden></div>
+    </main>
+    <dialog id="modal" aria-labelledby="dialogTitle"></dialog>
+    <script type="module" src="/src/app.js"></script>
   </body>
 </html>
-

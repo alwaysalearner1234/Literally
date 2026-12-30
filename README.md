@@ -1,121 +1,100 @@
-# Literally
+# Literally — Life on Earth, with Pip
 
-> *“I have been on Earth for eleven minutes. I would like to make lunch.”*
+Ask Pip to put bread on a plate. Did you mean a slice, or the whole packet?
 
-**Literally** is a charming 2D browser game where you teach a tiny, apron-wearing alien how Earth works by giving everyday kitchen instructions, watching literal misunderstandings play out, and saving reusable lessons in its **Things Humans Do** notebook.
+**Literally** is a 3D browser game for the **Everyday Life and Learning** track. Pip is an alien who takes your words literally. Give him an instruction, watch what he does, and try a clearer explanation. Six optional missions let you practice communication, planning and budgeting as you explore one connected home.
 
----
+![Pip waves in the kitchen beside the sandwich ingredients](docs/images/kitchen.jpg)
 
-## Demo Video
+## Inside the game
 
-![Literally Gameplay Demo](docs/literally-demo.gif)
+| Meet Pip | Explore the lounge |
+| --- | --- |
+| ![The start screen introduces Pip and the goal of the game](docs/images/welcome.jpg) | ![Pip in the lounge with the conversation bar below](docs/images/lounge.jpg) |
+| **Choose a mission** | **Find your way around** |
+| ![The mission sidebar shows the sandwich checklist and five other challenges](docs/images/missions.jpg) | ![Overhead view of the kitchen, lounge, bedroom and study](docs/images/house.jpg) |
 
-Watch the full high-resolution recording **with voice-over narration** (`1280×800`, H.264 MP4 + stereo AAC): **[`docs/literally-demo.mp4`](docs/literally-demo.mp4)**
+## Run locally
 
-The 25-second demo walks through:
-1. The opening kitchen counter scene and Goal Corner Card.
-2. Literal comedy: *"Put the bread on the plate"* → alien places the entire sealed plastic bag on the plate and salutes proudly.
-3. Undo & step-by-step obstacle feedback: trying to grab a slice from a sealed packet highlights the bag and stops cleanly.
-4. Correcting the mistake → alien proposes **Lesson 01 · Bread**.
-5. Second misunderstanding: *"Put butter on the bread"* → alien places the whole butter tub right on top of the slice.
-6. Opening the butter tub, spreading butter with the spreader, stacking the cucumber slice, and saving **Lesson 02 · Butter**.
-7. Reviewing the illustrated **Things Humans Do** notebook drawer.
-8. Finishing the sandwich → paper chef's hat, camera flash, Polaroid victory card, and side-by-side misunderstanding replay.
-9. Clicking **Test What It Learned** (`Reset Kitchen (Keep Notebook)`) → bread and butter move to the opposite side of the counter, and repeating *"Put the bread on the plate"* automatically opens the packet and lays out two slices.
+Use Node.js 22.14 or newer and a browser with WebGL 2 and hardware acceleration.
 
----
-
-## Screenshots
-
-### Opening Scene
-The sunlit kitchen counter with the bread packet, closed butter tub, blunt spreader, cucumber slice on a cutting board, empty plate, and Goal Corner Card.
-
-![Opening Scene](docs/screenshots/01-opening-scene.png)
-
-### Literal Comedy & Obstacles
-| Literal Bread Packet | Sealed Packet Obstacle |
-| :---: | :---: |
-| ![Literal Bread Packet](docs/screenshots/02-literal-bread-packet.png) | ![Sealed Packet Obstacle](docs/screenshots/03-sealed-obstacle.png) |
-| *"Put the bread on the plate"* — the entire sealed bag lands on the plate with a proud salute. | *"Take a slice from the bread packet"* — stops cleanly on the impossible step and highlights the sealed bag. |
-
-### Learning & Literal Butter
-| Lesson Proposal | Literal Butter Tub |
-| :---: | :---: |
-| ![Lesson Proposal](docs/screenshots/04-lesson-proposed.png) | ![Literal Butter Tub](docs/screenshots/05-literal-butter-tub.png) |
-| After correcting a misunderstanding, the alien proposes a plain-language rule to **Keep**, **Edit**, or **Forget**. | *"Put butter on the bread"* — before learning Lesson 02, the whole butter tub sits right on top of the slice. |
-
-### Building the Sandwich & Notebook Memory
-| Buttered Cucumber Stack | Things Humans Do Notebook |
-| :---: | :---: |
-| ![Buttered Cucumber Stack](docs/screenshots/06-buttered-cucumber-stack.png) | ![Things Humans Do Notebook](docs/screenshots/07-things-humans-do-notebook.png) |
-| Butter spread smoothly across the slice with the cucumber wheel stacked neatly on top. | Slide-over spiral notebook with confirmed lessons, **My Alien** / **Fresh Arrival** mode switch, and scrambled reset. |
-
-### Victory Polaroid & Proof of Learning
-| Victory End Card | Scrambled Kitchen Test |
-| :---: | :---: |
-| ![Victory End Card](docs/screenshots/08-victory-end-card.png) | ![Scrambled Kitchen Test](docs/screenshots/09-scrambled-test-learned.png) |
-| Polaroid photo with a paper chef's hat, dynamic summary, side-by-side replay, and **Challenge a Friend** reset link. | Bread and butter swap sides of the counter — repeating *"Put the bread on the plate"* opens the bag and lays out two slices automatically. |
-
-### Mobile Layout
-Responsive touch-friendly layout with the speech bubble and compact Goal Card positioned cleanly above the kitchen stage and wrapped utility controls.
-
-<p align="center">
-  <img src="docs/screenshots/10-mobile-view.png" alt="Literally Mobile View" width="320" />
-</p>
-
----
-
-## Features
-
-- **LLM Interprets, Scene Engine Decides:** Server-side Gemini structured JSON interpreter (`@google/genai` Interactions API) paired with a pure deterministic kitchen engine that validates every step (`OPEN`, `CLOSE`, `TAKE`, `PICK_UP`, `PLACE`, `SCOOP_BUTTER`, `SPREAD_BUTTER`, `PUT_DOWN`, `ASK_CLARIFICATION`).
-- **Literal Comedy & Fairness Rules:** Underspecified instructions play out literally when no lesson exists yet, precise commands work on the first try, direct orders override learned shortcuts, ambiguous pronouns ask *"The plate or the board?"*, sealed butter taps the lid, and missing objects are politely pointed out.
-- **Things Humans Do Notebook:** Plain-language lesson proposals with **Keep**, **Edit**, and **Forget**, persisted in `localStorage` with two modes (**My Alien** and **Fresh Arrival**).
-- **Test-That-It-Learned Reset:** **Reset Kitchen (Keep Notebook)** scrambles the bread packet and butter tub to the opposite side of the counter so you can prove the alien generalized what it learned.
-- **Controls, Voice & Audio:** Sample command chips, hold-to-speak microphone input (Web Speech API with editable transcript before sending), synthesized Web Audio kitchen sound effects with mute toggle, Undo snapshots, and click-to-inspect props.
-- **Zero-API-Call Replays:** Recorded action logs power deterministic full-session replays and the Victory End Card's *Funniest misunderstanding* vs. *Corrected attempt* comparison.
-- **Built-in Demo Mode:** Automatically uses a deterministic fallback rule parser whenever `GEMINI_API_KEY` is not set so the entire sandwich walkthrough plays immediately.
-
----
-
-## Architecture
-
-```text
-server.ts                     Express server + /api/interpret (Gemini Interactions API) & /api/health
-src/
-  App.tsx                     Game loop, animated step runner, Undo, Replay, localStorage persistence
-  index.css                   Tailwind v4 theme tokens, animations, and notebook/kitchen textures
-  components/
-    KitchenScene.tsx          2D elevated SVG kitchen counter, alien with apron & articulated hands
-    GoalCard.tsx              Always-visible cucumber sandwich Goal Corner Card (regular + compact)
-    CommandBar.tsx            Sample chips, hold-to-speak mic, text input, Undo, Replay, Reset
-    NotebookDrawer.tsx        "Things Humans Do" slide-over drawer with lesson CRUD & mode switch
-    EndCardModal.tsx          Polaroid victory card, side-by-side replay, Challenge a Friend link
-  game/
-    types.ts                  Shared scene, action, lesson, and replay log types
-    sceneEngine.ts            Deterministic reducer, obstacle validator, win check, lesson proposals
-    fallbackParser.ts         Built-in deterministic parser for demo mode
-    sound.ts                  Web Audio API toy kitchen sound synthesizer
-    useSpeech.ts              Hold-to-speak Web Speech API hook with text fallback
-docs/
-  literally-demo.mp4          Short HD gameplay demo video (1280×800, H.264)
-  literally-demo.gif          Inline README gameplay demo GIF
-  screenshots/                All gameplay screenshots (01–10)
+```sh
+git clone https://github.com/alwaysalearner1234/Literally.git
+cd Literally
+npm ci
+npm run build
+npm start
 ```
 
----
+Open [Literally](http://127.0.0.1:4173) or the local address printed by the server. On Windows you can also start the game with `Play.cmd` after building it.
 
-## Running Locally
+**Explore without a key.** Choose **Enter Pip’s home** and open the upper-left menu or press **M**. You can walk, switch rooms, try animations and browse the missions. Close the sidebar with its X, a click outside, or Escape.
 
-1. Install dependencies:
-   ```bash
-   npm install
-   ```
-2. Optional: configure `GEMINI_API_KEY` in your environment (copied from `.env.example`). If omitted, **Literally** runs seamlessly using its built-in demo rule parser.
-3. Start the full-stack dev server on port 3000:
-   ```bash
-   npm run dev
-   ```
-4. Build for production:
-   ```bash
-   npm run build
-   ```
+**Enable conversations and missions.** Copy `.env.example` to `.env` in the project root. Set `OPENAI_API_KEY`, `SARVAM_API_KEY`, or both for automatic failover. Keep `.env` private. The server reads it on each submitted instruction. Existing process environment values take precedence.
+
+## Explore the house
+
+- Drag to orbit 360° around Pip. Drag up or down to change the camera height. Scroll or pinch to zoom. The top-right button toggles browser fullscreen when available.
+- Tap the floor or use the four arrow keys to walk relative to the camera. Use the sidebar’s **House** tab to choose a room, zoom or reset the view. **View entire house** shows all four rooms from above. Tap a destination in this view and select **Back to Pip** to follow him again.
+- **Missions** shows optional tasks and the current checklist. **Animations** offers Wave, Dance, Jump, Spin, Bow and Stretch. Explicitly selecting a gesture plays it once, even when automatic motion is off. Turn off **Let Pip wander** to keep Pip in place between instructions.
+- The same menu has the notebook, passport, conversation replay, undo and settings. Press **/** to focus the conversation field.
+
+Type an instruction or a question. The microphone uses browser dictation when available. Check the transcript before sending. Depending on the browser, speech recognition may use its own service. To keep audio local, use typed input. Only **Send** or Enter submits a nonempty instruction to the game server. Pip’s optional idle walks, menus, camera controls, lessons, undo and replay do not use a language model.
+
+The build also generates `Literally.html`, a self-contained visual preview for exploring the apartment. Use the server version for conversations and mission play.
+
+## How players learn
+
+| Optional mission | What the player practices |
+| --- | --- |
+| Make a sandwich | Distinguish a packet from a slice. Identify an assumption and explain a sequence clearly. |
+| Lunch for ₹100 | Compare loaf prices and stay within a simulated grocery budget. |
+| One slice left | Adapt the plan to different ingredients and a smaller portion. |
+| Save it for tomorrow | Distinguish similar objects and preserve one for later. |
+| Pack for school | Coordinate order, placement and an exclusion. |
+| A quiet evening | Carry a book across the room, arrange the lighting and settle in to read. |
+
+The notebook stores lessons you choose to keep. The Skills Passport saves a replay of the last few turns leading to each stamp. The passport records what you practiced. It does not grade your skills. Resetting the home leaves lessons and stamps intact. **Clear saved progress** removes this version’s home, lessons, stamps and conversation from the current browser. Older versions’ separate saved data stays untouched.
+
+## Response and privacy model
+
+- `POST /api/turn` receives the instruction, current world state, optional mission, up to five recent exchanges and up to sixteen saved lessons. Keys stay on the server. The share link carries the mission number only. A localhost link works on the same device.
+- The server tries OpenAI Responses (`gpt-4.1-mini`) first, then Sarvam GLM (`glm5.3`) if the first provider is unavailable, times out or returns an unusable response. A single configured provider works alone. Each provider gets at most one attempt per submission. Provider billing and data policies apply.
+- There is no local language interpreter, prefabricated reply or background conversation. With no valid reply the draft stays in the input and the home stays unchanged. Settings identifies the source of the latest successful reply.
+- The model proposes speech, a possible lesson and up to twenty ordered actions. Only known game events change objects or mission completion. Broader requests can be handled through conversation and general interaction poses. Objects, purchases and orders exist only inside the game.
+- The browser stores progress and up to forty recent turns locally. The Node server has an in-memory request limit and binds to localhost by default. Do not expose a personal API key through a publicly accessible demo server. Protect shared deployments with access controls and usage limits.
+
+## Develop and test
+
+```sh
+npm ci
+npm run dev
+```
+
+Stop the development server before running another server on the same port. To build, test and run the production version, use the commands below. Browser tests require installed Chrome.
+
+```sh
+npm run build
+npm test
+npm run qa
+npm start
+```
+
+The tests use simulated provider responses, without spending API credits. They cover mission paths, physical state, invalid events, timeouts, provider failover, error recovery, request counts, saved lessons, replay, desktop and phone views and the self-contained preview. Browser test captures go in `qa`. After building, run `node tools/screenshots.mjs` to refresh the five screenshots in `docs/images` using Chrome.
+
+## Art and code
+
+- The live scene uses Three.js and WebGL 2 in `src/house.js`, `src/model.js` and `src/props.js`. The Blender Python sources in `art/` generate editable `.blend` scenes locally. Git ignores these generated files because Blender can embed local file paths.
+- `art/walker.py` builds `art/Pip-walker.blend` and `src/pip.glb` from the original character. The runtime uses articulated rigid parts and procedural limbs, with foot contacts, hip sway, opposing arm swing, head and antenna motion in `src/pip.js` and `src/stride.js`. The character has 29,912 Blender triangles. `src/navigation.js` plans routes around furniture, using doorway clearances and rounded corners.
+- `art/apartment.py`, `art/visitor.py` and `art/studio.py` generate the apartment, character and landing image in Blender 5.2. Rebuilding the website uses the included renders. No rendering step is needed to play.
+- `src/game.js` describes game state and mission checks. `src/stage.js` animates travel and props. `src/app.js` handles controls and persistence. `src/alien.mjs` and `server.mjs` handle model access. `dist/LICENSES.txt` covers Three.js, the bundled fonts and icons.
+
+To regenerate the character model and original landing art from the project root with Blender on PATH, use these background commands. Run the build afterwards.
+
+```sh
+blender --background --factory-startup --python art/walker.py
+blender --background --factory-startup --python art/apartment.py
+blender --background --factory-startup --python art/visitor.py
+blender --background --factory-startup --python art/visitor.py -- cover
+blender --background --factory-startup --python art/build.py -- sandwich
+```

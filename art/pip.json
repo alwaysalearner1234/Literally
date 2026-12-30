@@ -1,0 +1,273 @@
+{
+  "schemaVersion": 1,
+  "id": "pip",
+  "kind": "character",
+  "status": "runtime",
+  "provenance": {
+    "pipeline": "Blender procedural geometry and Three.js rigid joints",
+    "source": "art/walker.py and art/visitor.py",
+    "referenceImage": "public/home/pip.webp",
+    "scope": "Household activities and exploration. The rig uses rigid attachments with procedural limbs and has no combat roles, interchangeable equipment or damage colliders."
+  },
+  "files": {
+    "sourceModel": "art/Pip-home.blend",
+    "mainModel": "art/Pip-walker.blend",
+    "runtimeModel": "src/pip.glb",
+    "catalogPng": "public/home/pip.webp"
+  },
+  "budget": {
+    "runtimeTriangles": 75000,
+    "runtimeBytes": 2500000,
+    "materials": 16,
+    "textures": 2,
+    "skinnedMeshes": 0,
+    "bones": 28
+  },
+  "rig": {
+    "skeletonId": "pip-house-v1",
+    "rootBone": "Root",
+    "actorHeightMeters": 1.36,
+    "upAxis": "Y",
+    "forwardAxis": "+Z",
+    "maxSkinInfluences": 1,
+    "sockets": [
+      {
+        "role": "root",
+        "name": "Root"
+      },
+      {
+        "role": "hips",
+        "name": "Hips"
+      },
+      {
+        "role": "head",
+        "name": "Head"
+      },
+      {
+        "role": "left-hand",
+        "name": "LeftHand"
+      },
+      {
+        "role": "right-hand",
+        "name": "RightHand"
+      },
+      {
+        "role": "back",
+        "name": "Back"
+      },
+      {
+        "role": "left-foot",
+        "name": "LeftFoot"
+      },
+      {
+        "role": "right-foot",
+        "name": "RightFoot"
+      }
+    ]
+  },
+  "actions": [
+    {
+      "id": "idle",
+      "role": "idle",
+      "file": "src/pip.js",
+      "loop": true,
+      "rootMotion": "in-place",
+      "durationSeconds": 3.15,
+      "contactEvents": []
+    },
+    {
+      "id": "walk",
+      "role": "walk",
+      "file": "src/pip.js",
+      "loop": true,
+      "rootMotion": "in-place",
+      "durationSeconds": 0.72,
+      "contactEvents": [
+        "left-foot",
+        "right-foot"
+      ]
+    },
+    {
+      "id": "wave",
+      "role": "wave",
+      "file": "src/pip.js",
+      "loop": false,
+      "rootMotion": "in-place",
+      "durationSeconds": 2.2,
+      "contactEvents": []
+    },
+    {
+      "id": "dance",
+      "role": "dance",
+      "file": "src/pip.js",
+      "loop": false,
+      "rootMotion": "in-place",
+      "durationSeconds": 3,
+      "contactEvents": []
+    },
+    {
+      "id": "jump",
+      "role": "jump",
+      "file": "src/pip.js",
+      "loop": false,
+      "rootMotion": "in-place",
+      "durationSeconds": 0.9,
+      "contactEvents": []
+    },
+    {
+      "id": "spin",
+      "role": "spin",
+      "file": "src/pip.js",
+      "loop": false,
+      "rootMotion": "in-place",
+      "durationSeconds": 1.35,
+      "contactEvents": []
+    },
+    {
+      "id": "bow",
+      "role": "bow",
+      "file": "src/pip.js",
+      "loop": false,
+      "rootMotion": "in-place",
+      "durationSeconds": 1.45,
+      "contactEvents": []
+    },
+    {
+      "id": "stretch",
+      "role": "stretch",
+      "file": "src/pip.js",
+      "loop": false,
+      "rootMotion": "in-place",
+      "durationSeconds": 2.35,
+      "contactEvents": []
+    },
+    {
+      "id": "read",
+      "role": "read",
+      "file": "src/pip.js",
+      "loop": true,
+      "rootMotion": "in-place",
+      "durationSeconds": 3.15,
+      "contactEvents": []
+    },
+    {
+      "id": "sit",
+      "role": "sit",
+      "file": "src/pip.js",
+      "loop": true,
+      "rootMotion": "in-place",
+      "durationSeconds": 3.15,
+      "contactEvents": []
+    },
+    {
+      "id": "sleep",
+      "role": "sleep",
+      "file": "src/pip.js",
+      "loop": true,
+      "rootMotion": "in-place",
+      "durationSeconds": 3.15,
+      "contactEvents": []
+    },
+    {
+      "id": "interaction",
+      "role": "interaction",
+      "file": "src/pip.js",
+      "loop": false,
+      "rootMotion": "in-place",
+      "durationSeconds": 1,
+      "contactEvents": []
+    }
+  ],
+  "equipment": {
+    "separateFromMainModel": true,
+    "slots": [
+      {
+        "id": "headgear",
+        "supported": false,
+        "asset": null,
+        "socket": null
+      },
+      {
+        "id": "vestment",
+        "supported": false,
+        "asset": null,
+        "socket": null
+      },
+      {
+        "id": "gloves",
+        "supported": false,
+        "asset": null,
+        "socket": null
+      },
+      {
+        "id": "leggings",
+        "supported": false,
+        "asset": null,
+        "socket": null
+      },
+      {
+        "id": "boots",
+        "supported": false,
+        "asset": null,
+        "socket": null
+      },
+      {
+        "id": "main-hand",
+        "supported": false,
+        "asset": null,
+        "socket": null
+      },
+      {
+        "id": "offhand",
+        "supported": false,
+        "asset": null,
+        "socket": null
+      },
+      {
+        "id": "back-ranged",
+        "supported": false,
+        "asset": null,
+        "socket": null
+      }
+    ]
+  },
+  "collision": {
+    "navigation": {
+      "shape": "capsule",
+      "radius": 0.46,
+      "height": 1.36
+    }
+  },
+  "catalog": {
+    "cardImage": "public/home/pip.webp",
+    "inspectorRoute": "/#home",
+    "cardCanvasCount": 0,
+    "inspectorCanvasCount": 1,
+    "controls": [
+      "action-select",
+      "restart",
+      "drag-rotate",
+      "motion-toggle"
+    ]
+  },
+  "verification": {
+    "focusedTests": true,
+    "build": true,
+    "fullTestsRun": true,
+    "fullTestsPassedOrBaselineDocumented": true,
+    "browserDesktop": true,
+    "browserNarrow": true,
+    "consoleClean": true,
+    "scroll": true,
+    "dragRotation": true,
+    "gestures": [
+      "wave",
+      "dance",
+      "jump",
+      "spin",
+      "bow",
+      "stretch"
+    ],
+    "runtimeChecks": "tests/movement.test.mjs, tests/motion.mjs, tests/play.mjs"
+  }
+}
