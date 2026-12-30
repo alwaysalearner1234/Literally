@@ -5,6 +5,7 @@ import { createReadStream } from 'node:fs'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { extname, resolve, sep } from 'node:path'
 import { providers, respond } from './src/alien.mjs'
+import { tooMany } from './src/limit.mjs'
 const root = fileURLToPath(new URL('.', import.meta.url))
 async function configuration() {
   try {
@@ -23,13 +24,6 @@ const types = {
   '.woff2': 'font/woff2',
   '.webp': 'image/webp',
   '.txt': 'text/plain; charset=utf-8',
-}
-const limits = new Map()
-function tooMany(ip) {
-  const now = Date.now()
-  for (const [k, v] of limits) if (v.end < now) limits.delete(k)
-  if (!limits.has(ip)) limits.set(ip, { end: now + 60000, count: 0 })
-  return ++limits.get(ip).count > 36
 }
 export async function makeServer(dev = false, config = configuration, request = fetch) {
   const dist = resolve(root, 'dist')
