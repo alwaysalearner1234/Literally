@@ -17,6 +17,7 @@ import {
   propLabel,
   topicForMisunderstanding,
 } from './game/sceneEngine.ts';
+import { runFallbackInterpreter } from './game/fallbackParser.ts';
 import { playSound } from './game/sound.ts';
 import type {
   ActionStepResult,
@@ -161,8 +162,13 @@ export default function App() {
   // Check server health to display live vs built-in mode quietly
   useEffect(() => {
     fetch('/api/health')
-      .then((r) => r.json())
-      .then((data: { mode?: 'gemini' | 'demo' }) => {
+      .then(async (r) => {
+        const ct = r.headers.get('content-type') || '';
+        if (!r.ok || !ct.includes('application/json')) {
+          setServerMode('demo');
+          return;
+        }
+        const data = (await r.json()) as { mode?: 'gemini' | 'demo' };
         if (data.mode === 'gemini' || data.mode === 'demo') {
           setServerMode(data.mode);
         }
@@ -388,31 +394,41 @@ export default function App() {
     const snapshotBefore = cloneState(scene);
 
     let responseData: InterpreterResponse;
-    try {
-      const res = await fetch('/api/interpret', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          instruction: raw,
-          sceneState: snapshotBefore,
-          recentActions: recentActionLabels.slice(-8),
-          lessons: activeLessons,
-          preferDemo: forceDemo || preferDemoOverride,
-        }),
-      });
-      const json = (await res.json()) as InterpreterResponse & { error?: string };
-      if (!res.ok) {
-        setApiError(json.error || 'Could not interpret that instruction.');
+    if (forceDemo || preferDemoOverride) {
+      responseData = runFallbackInterpreter(raw, snapshotBefore, activeLessons);
+    } else {
+      try {
+        const res = await fetch('/api/interpret', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            instruction: raw,
+            sceneState: snapshotBefore,
+            recentActions: recentActionLabels.slice(-8),
+            lessons: activeLessons,
+          }),
+        });
+        const ct = res.headers.get('content-type') || '';
+        if (!ct.includes('application/json')) {
+          // Static host without /api/interpret endpoint — seamlessly use built-in parser
+          setServerMode('demo');
+          responseData = runFallbackInterpreter(raw, snapshotBefore, activeLessons);
+        } else {
+          const json = (await res.json()) as InterpreterResponse & { error?: string };
+          if (!res.ok) {
+            setApiError(json.error || 'Could not interpret that instruction.');
+            setLastFailedInstruction(raw);
+            setIsBusy(false);
+            return;
+          }
+          responseData = json;
+        }
+      } catch {
+        setApiError('Connection issue reaching the interpreter. Try again or use built-in mode.');
         setLastFailedInstruction(raw);
         setIsBusy(false);
         return;
       }
-      responseData = json;
-    } catch {
-      setApiError('Connection issue reaching the interpreter. Try again or use built-in mode.');
-      setLastFailedInstruction(raw);
-      setIsBusy(false);
-      return;
     }
 
     setInputValue('');
